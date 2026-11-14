@@ -7,15 +7,71 @@ use super::block::Block;
 use super::property::{
     property, property_option, NumericPropertySettings, Property, StringPropertySettings,
 };
+use crate::edits::FlitsEditMessage;
 use crate::{editor::Context, edits::MovieAction, message::EditorMessage, undo::EditMessage};
 
-pub(super) trait PanelType<I> {
+pub(super) trait PanelType<I>: Sized + Clone {
     fn name(&self) -> String;
     fn property_blocks(&self, additional_info: I) -> Vec<Block<Self>>;
     fn has_context_menu(&self) -> bool {
         false
     }
     fn context_menu(&self, _symbol_index: SymbolIndexOrRoot, _ui: &mut egui::Ui, _ctx: &Context) {}
+
+    /// Displays the panel.
+    /// `edit_message` and `additional_info` are needed because they depend on the index of the model,
+    /// which the model itself doesn't contain.
+    fn do_ui(
+        &self,
+        ui: &mut egui::Ui,
+        ctx: &Context,
+        edit_message: impl FnOnce(Self) -> FlitsEditMessage,
+        additional_info: I,
+    ) {
+        let symbol_index = ctx.selection.properties_symbol_index;
+
+        ui.horizontal(|ui| {
+            ui.heading(&self.name());
+            if self.has_context_menu() {
+                ui.with_layout(
+                    egui::Layout::default().with_cross_align(egui::Align::RIGHT),
+                    |ui| {
+                        egui::menu::menu_button(ui, "...", |ui| {
+                            self.context_menu(symbol_index, ui, ctx);
+                        });
+                    },
+                );
+            }
+        });
+
+        let blocks = self.property_blocks(additional_info);
+        let panel_name = self.name();
+
+        let mut model_clone = self.clone();
+        let mut commit_needed = false;
+        let mut propery_changed = false;
+
+        for (block_index, block) in blocks.iter().enumerate() {
+            let (needs_change, needs_commit) =
+                block.do_ui(ui, &mut model_clone, block_index, &panel_name);
+            if needs_change {
+                propery_changed = true;
+            }
+            if needs_commit {
+                commit_needed = true;
+            }
+        }
+
+        if propery_changed {
+            // only send change message when the properties actually changed
+            ctx.message_bus
+                .publish(EditorMessage::NewEdit((edit_message)(model_clone)));
+        }
+        if commit_needed {
+            ctx.message_bus
+                .publish(EditorMessage::NewEdit(EditMessage::Commit));
+        }
+    }
 }
 fn symbol_context_menu(symbol_index: SymbolIndexOrRoot, ui: &mut egui::Ui, ctx: &Context) {
     let Some(symbol_index) = symbol_index else {
