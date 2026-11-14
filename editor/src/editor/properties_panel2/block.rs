@@ -1,7 +1,7 @@
-use super::{
-    layout::{grid_layout, horizontal_layout, vertical_grid_layout},
-    PropertyTrait,
-};
+use super::PropertyTrait;
+use layout::{grid_layout, horizontal_layout, vertical_grid_layout};
+
+mod layout;
 
 type PropertyBox<T> = Box<dyn PropertyTrait<T>>;
 enum GridDirectorion {
