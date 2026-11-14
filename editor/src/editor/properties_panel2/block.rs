@@ -1,5 +1,6 @@
-use super::PropertyTrait;
 use layout::{grid_layout, horizontal_layout, vertical_grid_layout};
+
+use super::property::PropertyTrait;
 
 mod layout;
 
