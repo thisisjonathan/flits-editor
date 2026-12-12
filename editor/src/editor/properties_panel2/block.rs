@@ -85,6 +85,7 @@ impl<T> Block<T> {
             // estimate based on trail and error
             let panel_heading_width = panel_heading.len() as f32 * 9.0;
             // if there's enough space next to the heading of the panel
+            // heading width is multiplied by 2 because the properties are centered
             if index == 0 && ui.available_width() > properties_width + panel_heading_width * 2.0 {
                 // center the content between the heading and the context menu button
                 let position = egui::pos2(
