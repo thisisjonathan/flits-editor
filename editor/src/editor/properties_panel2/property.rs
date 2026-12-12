@@ -68,7 +68,6 @@ macro_rules! impl_numeric_properties {
                     ui.label(format!("{}:", self.name));
                     let mut value = (self.get)(&model);
                     let mut drag_value = egui::DragValue::new(&mut value);
-                    // TODO: minimum width
 
                     if let Some(settings) = self.settings.as_ref() {
                         if let Some(minimum) = settings.minimum {
@@ -77,7 +76,8 @@ macro_rules! impl_numeric_properties {
                         }
                     }
 
-                    let response = ui.add(drag_value);
+                    // add a size to avoid changes to the size when the value is long
+                    let response = ui.add_sized(egui::Vec2::new(50.0, 20.0), drag_value);
                     if response.changed() {
                         (self.set)(model, value);
                     }
