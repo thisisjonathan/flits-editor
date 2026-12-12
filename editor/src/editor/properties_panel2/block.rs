@@ -75,7 +75,6 @@ impl<T> Block<T> {
             }
         });
 
-        // TODO: more accurate width estimate
         let padding = 10.0;
         let properties_width = self
             .properties
