@@ -34,6 +34,25 @@ pub(super) trait PropertyTrait<Model>: LabelWidth {
     fn control_width(&self) -> f32 {
         50.0
     }
+
+    fn draw_width_debug_lines(&self, ui: &mut egui::Ui, pos: egui::Pos2) {
+        ui.painter().extend(vec![egui::Shape::rect_filled(
+            egui::Rect {
+                min: pos,
+                max: pos + egui::vec2(self.width(), 3.0),
+            },
+            0,
+            egui::Color32::BLUE,
+        )]);
+        ui.painter().extend(vec![egui::Shape::rect_filled(
+            egui::Rect {
+                min: pos,
+                max: pos + egui::vec2(self.label_width(), 3.0),
+            },
+            0,
+            egui::Color32::GREEN,
+        )]);
+    }
 }
 
 pub(super) struct NumericPropertySettings<T> {

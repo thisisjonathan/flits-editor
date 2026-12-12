@@ -112,7 +112,7 @@ pub struct Editor {
     new_symbol_window: Option<NewSymbolWindow>,
 
     error: Option<ErrorWindow>,
-    show_undo_debug_ui: bool,
+    show_debug_ui: bool,
 }
 impl Editor {
     pub fn new(
@@ -160,7 +160,7 @@ impl Editor {
             new_symbol_window: None,
 
             error: None,
-            show_undo_debug_ui: false,
+            show_debug_ui: false,
         })
     }
 
@@ -199,7 +199,8 @@ impl Editor {
         });
 
         egui::TopBottomPanel::bottom("properties2").show(egui_ctx, |ui| {
-            self.properties_panel2.do_ui(ui, &context);
+            self.properties_panel2
+                .do_ui(ui, &context, self.show_debug_ui);
         });
 
         if let Some(new_symbol_window) = &mut self.new_symbol_window {
@@ -224,9 +225,9 @@ impl Editor {
             self.properties_panel.do_ui(ui, &mut mutable_context);
         });
 
-        if self.show_undo_debug_ui {
-            egui::Window::new("Undo debug")
-                .open(&mut self.show_undo_debug_ui)
+        if self.show_debug_ui {
+            egui::Window::new("Editor debug info")
+                .open(&mut self.show_debug_ui)
                 .show(egui_ctx, |ui| {
                     self.undo_stack.debug_ui(ui);
                 });
@@ -421,8 +422,8 @@ impl Editor {
                         eprintln!("Unable to send event: {}", err);
                     });
             }
-            EditorMessage::ShowUndoDebugUi => {
-                self.show_undo_debug_ui = true;
+            EditorMessage::ShowDebugUi => {
+                self.show_debug_ui = true;
             }
         }
     }

@@ -27,6 +27,7 @@ pub(super) trait PanelType<I>: Sized + Clone {
         ctx: &Context,
         edit_message: impl FnOnce(Self) -> FlitsEditMessage,
         additional_info: I,
+        draw_debug_info: bool,
     ) {
         let symbol_index = ctx.selection.properties_symbol_index;
 
@@ -52,8 +53,13 @@ pub(super) trait PanelType<I>: Sized + Clone {
         let mut propery_changed = false;
 
         for (block_index, block) in blocks.iter().enumerate() {
-            let (needs_change, needs_commit) =
-                block.do_ui(ui, &mut model_clone, block_index, &panel_name);
+            let (needs_change, needs_commit) = block.do_ui(
+                ui,
+                &mut model_clone,
+                block_index,
+                &panel_name,
+                draw_debug_info,
+            );
             if needs_change {
                 propery_changed = true;
             }

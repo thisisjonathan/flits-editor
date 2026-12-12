@@ -12,7 +12,7 @@ mod property;
 #[derive(Default)]
 pub struct PropertiesPanel2 {}
 impl PropertiesPanel2 {
-    pub fn do_ui(&mut self, ui: &mut egui::Ui, ctx: &Context) {
+    pub fn do_ui(&mut self, ui: &mut egui::Ui, ctx: &Context, draw_debug_info: bool) {
         match ctx.selection.placed_symbols.len() {
             0 => match ctx.selection.properties_symbol_index {
                 None => ctx.movie.properties.do_ui(
@@ -20,6 +20,7 @@ impl PropertiesPanel2 {
                     ctx,
                     |model| EditMessage::Change(MovieChange::MovieProperties(model)),
                     (),
+                    draw_debug_info,
                 ),
                 Some(properties_symbol_index) => {
                     match &ctx.movie.symbols[properties_symbol_index] {
@@ -40,6 +41,7 @@ impl PropertiesPanel2 {
                                     _ => None,
                                 },
                             },
+                            draw_debug_info,
                         ),
                         flits_core::Symbol::MovieClip(movie_clip) => movie_clip.properties.do_ui(
                             ui,
@@ -51,6 +53,7 @@ impl PropertiesPanel2 {
                                 ))
                             },
                             (),
+                            draw_debug_info,
                         ),
                         flits_core::Symbol::Font(flits_font) => flits_font.do_ui(
                             ui,
@@ -62,6 +65,7 @@ impl PropertiesPanel2 {
                                 ))
                             },
                             (),
+                            draw_debug_info,
                         ),
                     }
                 }
@@ -81,6 +85,7 @@ impl PropertiesPanel2 {
                         }]))
                     },
                     (),
+                    draw_debug_info,
                 ),
             _ => {
                 ui.label("Multiple items selected");

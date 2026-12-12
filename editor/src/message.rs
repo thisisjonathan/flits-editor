@@ -17,5 +17,5 @@ pub enum EditorMessage {
     Stage(StageMessage),
     Event(FlitsEvent),
 
-    ShowUndoDebugUi,
+    ShowDebugUi,
 }

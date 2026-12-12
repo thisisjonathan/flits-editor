@@ -35,6 +35,7 @@ impl<T> Block<T> {
         index: usize,
         // to let egui differentiate different panels
         panel_heading: &str,
+        draw_width_debug_lines: bool,
     ) -> (bool, bool) {
         if let Some(condition) = self.condition {
             if !condition(model) {
@@ -58,12 +59,18 @@ impl<T> Block<T> {
         };
         let iterator = self.properties.iter().map(|property| {
             |ui: &mut egui::Ui, context: &mut PropertyContext<&mut T>| {
+                let cursor_before = ui.cursor();
+
                 let (needs_change, needs_commit) = property.do_ui(ui, &mut context.model_clone);
                 if needs_change {
                     context.propery_changed = true;
                 }
                 if needs_commit {
                     context.commit_needed = true;
+                }
+
+                if draw_width_debug_lines {
+                    property.draw_width_debug_lines(ui, cursor_before.min);
                 }
             }
         });

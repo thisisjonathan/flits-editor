@@ -159,9 +159,9 @@ const MENUS: &[Menu] = &[
                 message: || EditorMessage::Event(FlitsEvent::About),
             },
             MenuItem {
-                name: "Debug undo...",
+                name: "Debug editor...",
                 keyboard_shortcut: None,
-                message: || EditorMessage::ShowUndoDebugUi,
+                message: || EditorMessage::ShowDebugUi,
             },
         ],
     },
