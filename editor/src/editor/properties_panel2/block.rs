@@ -75,7 +75,23 @@ impl<T> Block<T> {
             .iter()
             .fold(0.0, |acc, p| acc + p.width() + padding);
         if ui.available_width() > properties_width {
-            horizontal_layout(ui, &mut context, iterator);
+            // if there's enough space next to the heading of the panel
+            if index == 0 && ui.available_width() > properties_width + 300.0 {
+                // center the content between the heading and the context menu button
+                let position = egui::pos2(
+                    // center
+                    ui.cursor().min.x + ui.available_width() / 2.0 - properties_width / 2.0,
+                    // move up
+                    ui.cursor().min.y - ui.text_style_height(&egui::TextStyle::Heading),
+                );
+                egui::Area::new(egui::Id::new("block_centered_layout"))
+                    .fixed_pos(position)
+                    .show(ui.ctx(), |ui| {
+                        horizontal_layout(ui, &mut context, iterator);
+                    });
+            } else {
+                horizontal_layout(ui, &mut context, iterator);
+            }
         } else {
             // TODO: change amount of rows based on available width
             match self.grid_direction {
