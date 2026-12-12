@@ -19,6 +19,8 @@ impl<Model, ValueType, Settings> Property<Model, ValueType, Settings> {
 }
 impl<Model, ValueType, Settings> LabelWidth for Property<Model, ValueType, Settings> {
     fn label_width(&self) -> f32 {
+        // estimate based on trail and error
+        // doesn't need to be precise, just enough to switch layouts when there isn't enough space
         self.name.len() as f32 * 7.3
     }
 }
